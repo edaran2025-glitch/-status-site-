@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Kemas Kini Status Site v2</title>
+  <style>
+    :root {
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --warn-bg: #fef9c3;
+      --warn-text: #854d0e;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --border: #cbd5e1;
+      --bg: #f1f5f9;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--primary);
+      margin: 0;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 18px 24px;
+      border-radius: 12px 12px 0 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.5px;
+    }
+
+    .badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 20px;
+      background: #ffffff;
+      padding: 24px;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+
+    @media (max-width: 820px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0 0 14px 0;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--bg);
+      color: var(--primary);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #f8fafc;
+      color: var(--primary);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .photo-column {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .upload-box {
+      border: 2px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 18px;
+      text-align: center;
+      cursor: pointer;
+      background: #ffffff;
+      transition: 0.2s;
+      margin-bottom: 14px;
+    }
+
+    .upload-box:hover {
+      border-color: var(--accent);
+      background: #eff6ff;
+    }
+
+    .upload-box p {
+      margin: 6px 0 0 0;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .photo-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 140px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-card input {
+      border: none;
+      border-top: 1px solid var(--border);
+      border-radius: 0;
+      font-size: 0.8rem;
+      padding: 6px 8px;
+      background: #ffffff;
+    }
+
+    .remove-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(15, 23, 42, 0.75);
+      color: #ffffff;
+      border: none;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      font-size: 14px;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .actions {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button.btn {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-native { background: #7c3aed; color: white; }
+    .btn-whatsapp { background: #16a34a; color: white; }
+    .btn-copy { background: #2563eb; color: white; }
+    .btn-print { background: #475569; color: white; }
+    .btn-reset { background: #e2e8f0; color: #334155; }
+
+    .note-box {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      color: #1e3a8a;
+    }
+
+    @media print {
+      body { background: white; padding: 0; }
+      .actions, .upload-box, .remove-btn, .note-box { display: none !important; }
+      .dashboard-grid { box-shadow: none; padding: 12px 0; grid-template-columns: 1.2fr 1fr; }
+      input, select, textarea { border: 1px solid #e2e8f0; background: white; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>KEMAS KINI STATUS SITE</h1>
+    <span id="statusBadge" class="badge">Normal / Operasi Stabil</span>
+  </div>
+
+  <div class="dashboard-grid">
+    <div>
+      <h2 class="section-title">Maklumat & Ringkasan Keadaan</h2>
+
+      <div class="form-row">
+        <div>
+          <label for="tarikh">Tarikh</label>
+          <input type="date" id="tarikh">
+        </div>
+        <div>
+          <label for="masa">Masa</label>
+          <input type="time" id="masa">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label for="lokasi">Lokasi (Site / Bilik)</label>
+          <input type="text" id="lokasi" placeholder="Cth: Bilik UPS / Data Center">
+        </div>
+        <div>
+          <label for="statusSemasa">Status Semasa</label>
+          <select id="statusSemasa" onchange="updateBadge()">
+            <option value="Normal / Operasi Stabil">Normal / Operasi Stabil</option>
+            <option value="Dalam Pemantauan / Kerja Penyelenggaraan">Dalam Pemantauan / Penyelenggaraan</option>
+            <option value="Amaran / Gangguan Kritikal">Amaran / Gangguan Kritikal</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="kuasa">• Bekalan Kuasa (TNB / UPS)</label>
+        <input type="text" id="kuasa" value="Normal (Tiada gangguan / alarm)">
+      </div>
+
+      <div class="form-group">
+        <label for="penyejukan">• Sistem Penyejukan (CRAC / In-Row)</label>
+        <input type="text" id="penyejukan" value="Berfungsi dengan baik">
+      </div>
+
+      <div class="form-group">
+        <label for="suhu">• Suhu & Kelembapan (Temp / RH)</label>
+        <input type="text" id="suhu" value="Dalam julat normal">
+      </div>
+
+      <div class="form-group">
+        <label for="isu">• Isu / Kerja Penyelenggaraan</label>
+        <textarea id="isu">Tiada isu kritikal dilaporkan</textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="penyedia">Disediakan oleh</label>
+        <input type="text" id="penyedia" value="Muhammad Hasif bin Mohd Bakeri">
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-native" onclick="nativeShare()">Kongsi Terus (Teks + Gambar)</button>
+        <button class="btn btn-whatsapp" onclick="shareWhatsApp()">WhatsApp (Teks)</button>
+        <button class="btn btn-copy" onclick="copyReport()">Salin Teks</button>
+        <button class="btn btn-print" onclick="window.print()">Simpan PDF</button>
+        <button class="btn btn-reset" onclick="resetForm()">Set Semula</button>
+      </div>
+
+      <div class="note-box">
+        <strong>Tip Telefon / iPad:</strong> Buka fail ini menggunakan pelayar <strong>Safari</strong> atau <strong>Chrome</strong>. Tekan <strong>Kongsi Terus (Teks + Gambar)</strong> untuk menghantar laporan dan gambar serentak ke WhatsApp, Telegram, atau E-mel.
+      </div>
+    </div>
+
+    <div class="photo-column">
+      <h2 class="section-title">Lampiran Gambar Site</h2>
+      
+      <label class="upload-box" for="photoInput">
+        <strong>+ Muat Naik / Ambil Gambar</strong>
+        <p>Klik di sini untuk pilih gambar dari galeri atau kamera</p>
+        <input type="file" id="photoInput" accept="image/*" multiple style="display:none" onchange="handleImages(event)">
+      </label>
+
+      <div id="photoGrid" class="photo-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let uploadedFiles = [];
+
+  window.onload = function() {
+    const now = new Date();
+    document.getElementById('tarikh').value = now.toISOString().split('T')[0];
+    document.getElementById('masa').value = now.toTimeString().slice(0,5);
+  };
+
+  function updateBadge() {
+    const status = document.getElementById('statusSemasa').value;
+    const badge = document.getElementById('statusBadge');
+    badge.textContent = status;
+
+    if (status.includes('Normal')) {
+      badge.style.background = 'var(--success-bg)';
+      badge.style.color = 'var(--success-text)';
+    } else if (status.includes('Pemantauan')) {
+      badge.style.background = 'var(--warn-bg)';
+      badge.style.color = 'var(--warn-text)';
+    } else {
+      badge.style.background = 'var(--danger-bg)';
+      badge.style.color = 'var(--danger-text)';
+    }
+  }
+
+  function handleImages(event) {
+    const files = Array.from(event.target.files);
+    const grid = document.getElementById('photoGrid');
+
+    files.forEach((file) => {
+      const fileId = Date.now() + Math.random();
+      uploadedFiles.push({ id: fileId, file: file });
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const card = document.createElement('div');
+        card.className = 'photo-card';
+        card.dataset.id = fileId;
+
+        const btn = document.createElement('button');
+        btn.className = 'remove-btn';
+        btn.innerHTML = '&times;';
+        btn.onclick = function() {
+          uploadedFiles = uploadedFiles.filter(item => item.id !== fileId);
+          card.remove();
+        };
+
+        const img = document.createElement('img');
+        img.src = e.target.result;
+        img.alt = 'Gambar Site';
+
+        const caption = document.createElement('input');
+        caption.type = 'text';
+        caption.placeholder = 'Catatan gambar...';
+
+        card.appendChild(btn);
+        card.appendChild(img);
+        card.appendChild(caption);
+        grid.appendChild(card);
+      };
+      reader.readAsDataURL(file);
+    });
+    event.target.value = '';
+  }
+
+  function generateText() {
+    const tarikhRaw = document.getElementById('tarikh').value;
+    const tarikh = tarikhRaw ? tarikhRaw.split('-').reverse().join('/') : '-';
+    const masa = document.getElementById('masa').value || '-';
+    const lokasi = document.getElementById('lokasi').value || '-';
+    const status = document.getElementById('statusSemasa').value;
+    const kuasa = document.getElementById('kuasa').value;
+    const penyejukan = document.getElementById('penyejukan').value;
+    const suhu = document.getElementById('suhu').value;
+    const isu = document.getElementById('isu').value;
+    const penyedia = document.getElementById('penyedia').value || '-';
+
+    let captionList = '';
+    const cards = document.querySelectorAll('.photo-card input');
+    let captions = [];
+    cards.forEach((input, idx) => {
+      if (input.value.trim() !== '') {
+        captions.push('Gambar ' + (idx + 1) + ': ' + input.value.trim());
+      }
+    });
+    if (captions.length > 0) {
+      captionList = '\n*Catatan Gambar:*\n' + captions.join('\n') + '\n';
+    }
+
+    return '*KEMAS KINI STATUS SITE*\n' +
+           '*Tarikh:* ' + tarikh + '\n' +
+           '*Masa:* ' + masa + '\n' +
+           '*Lokasi:* ' + lokasi + '\n\n' +
+           '*Status Semasa:* ' + status + '\n\n' +
+           '*Ringkasan Keadaan:*\n' +
+           '• *Bekalan Kuasa (TNB / UPS):* ' + kuasa + '\n' +
+           '• *Sistem Penyejukan (CRAC / In-Row):* ' + penyejukan + '\n' +
+           '• *Suhu & Kelembapan (Temp / RH):* ' + suhu + '\n' +
+           '• *Isu / Kerja Penyelenggaraan:* ' + isu + '\n' +
+           captionList + '\n' +
+           'Disediakan oleh: ' + penyedia;
+  }
+
+  async function nativeShare() {
+    const text = generateText();
+    const filesToShare = uploadedFiles.map(item => item.file);
+
+    if (navigator.share) {
+      try {
+        if (filesToShare.length > 0 && navigator.canShare && navigator.canShare({ files: filesToShare })) {
+          await navigator.share({
+            title: 'Kemas Kini Status Site',
+            text: text,
+            files: filesToShare
+          });
+        } else {
+          await navigator.share({
+            title: 'Kemas Kini Status Site',
+            text: text
+          });
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          alert('Perkongsian dibatalkan atau tidak disokong pada paparan ini. Sila buka dalam Safari/Chrome.');
+        }
+      }
+    } else {
+      alert('Fungsi Kongsi Terus hanya disokong dalam pelayar telefon (Safari/Chrome). Sila guna butang WhatsApp atau Salin Teks.');
+    }
+  }
+
+  function copyReport() {
+    const text = generateText();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function() {
+        alert('Laporan berjaya disalin! Tampal (paste) terus ke dalam WhatsApp.');
+      }).catch(function() {
+        fallbackCopy(text);
+      });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const temp = document.createElement('textarea');
+    temp.value = text;
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand('copy');
+    document.body.removeChild(temp);
+    alert('Laporan berjaya disalin!');
+  }
+
+  function shareWhatsApp() {
+    const text = encodeURIComponent(generateText());
+    window.location.href = 'https://api.whatsapp.com/send?text=' + text;
+  }
+
+  function resetForm() {
+    if (confirm('Adakah anda pasti mahu set semula semua butiran dan gambar?')) {
+      document.getElementById('lokasi').value = '';
+      document.getElementById('statusSemasa').selectedIndex = 0;
+      document.getElementById('kuasa').value = 'Normal (Tiada gangguan / alarm)';
+      document.getElementById('penyejukan').value = 'Berfungsi dengan baik';
+      document.getElementById('suhu').value = 'Dalam julat normal';
+      document.getElementById('isu').value = 'Tiada isu kritikal dilaporkan';
+      document.getElementById('photoGrid').innerHTML = '';
+      uploadedFiles = [];
+      updateBadge();
+    }
+  }
+</script>
+</body>
+</html>
